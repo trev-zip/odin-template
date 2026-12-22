@@ -12,7 +12,7 @@ nix develop .#vulnerable -c flake-checker -f
 nix develop .#vulnerable -c zizmor .github/workflows
 ```
 
-Odin has no package manager, so its dependencies are copied into the project or added as Git submodules. The workflow doesn't scan them, and Renovate doesn't update them, so vulnerable Odin dependencies aren't reported.
+Odin has no package manager, so its dependencies are copied into the project or added as Git submodules. Renovate updates the submodules but not the copies, and the workflow scans neither, so vulnerable Odin dependencies aren't reported.
 
 ## flake-checker
 

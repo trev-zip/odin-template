@@ -332,6 +332,7 @@ make_library() {
   sed -i -E '/^                (mainProgram|downloadPage) = /d' flake.nix
   sed -i 's@^\( *\)install -Dm755 .*$@\1mkdir "$out"@' flake.nix
   sed -i '/^        # nix build #images/,/^        };$/d' flake.nix
+  sed -i '/^if it links a library /,/^$/d' CONTRIBUTING.md
   sed -i '/^### run$/,/^### format$/{/^### format$/!d}' CONTRIBUTING.md
   sed -i '/^### build$/,/^### release$/{/^with /,/^### release$/{/^### release$/!d}}' CONTRIBUTING.md
 

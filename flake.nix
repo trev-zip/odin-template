@@ -11,6 +11,7 @@
   };
 
   inputs = {
+    self.submodules = true; # odin dependencies
     systems.url = "github:spotdemo4/systems";
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     trevpkgs = {
@@ -91,6 +92,7 @@
                 root = ./.;
                 fileset = fileset.unions [
                   ./LICENSE
+                  (fileset.maybeMissing ./deps)
                   ./src
                 ];
               };
@@ -220,6 +222,7 @@
             root = ./.;
             files = [
               ./odinfmt.json
+              (pkgs.lib.fileset.maybeMissing ./deps)
               ./src
             ];
             packages = with pkgs; [
@@ -227,7 +230,10 @@
               ols
             ];
             script = ''
-              odin check src -vet -vet-tabs -strict-style -no-entry-point
+              # Only vet the project's own packages, not its dependencies
+              packages=$(find src -name '*.odin' -exec sed -nE 's/^package[[:space:]]+([[:alnum:]_]+).*/\1/p' {} + | sort -u | paste -sd,)
+              odin check src -vet -vet-tabs -strict-style -no-entry-point \
+                -vet-packages:"$packages" -strict-style-packages:"$packages"
               for source in $(find src -name '*.odin'); do
                 diff --unified "$source" <(odinfmt "$source")
               done
@@ -252,6 +258,7 @@
           nix = {
             root = ./.;
             filter = file: file.hasExt "nix";
+            ignore = pkgs.lib.fileset.maybeMissing ./deps;
             packages = with pkgs; [
               nixfmt
             ];
@@ -343,6 +350,7 @@
               || file.hasExt "yaml"
               || file.hasExt "toml"
               || file.hasExt "md";
+            ignore = pkgs.lib.fileset.maybeMissing ./deps;
             packages = with pkgs; [
               oxfmt
             ];

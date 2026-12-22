@@ -242,7 +242,7 @@ test_library() (
     'actions-gt = {' 'renovate-gt = {'
   assert_contains .forgejo/workflows/release.yaml 'PACKAGES: packages.x86_64-linux.default'
   assert_lacks .forgejo/workflows/release.yaml CONTAINER_REGISTRY_PASSWORD images.x86_64-linux
-  assert_lacks CONTRIBUTING.md '### run' 'odin build'
+  assert_lacks CONTRIBUTING.md '### run' 'odin build' linkFlags
   assert_contains CONTRIBUTING.md '### build' '### release' 'odin test src'
   odin test src
 )

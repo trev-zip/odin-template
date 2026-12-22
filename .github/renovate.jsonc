@@ -15,6 +15,10 @@
   "nix": {
     "enabled": true
   },
+  "git-submodules": {
+    "enabled": true
+  },
+  "cloneSubmodules": true, // nix can't read a changed flake without them
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
@@ -37,6 +41,16 @@
     {
       "matchManagers": ["github-actions"],
       "addLabels": ["actions"]
+    },
+    {
+      "matchManagers": ["git-submodules"],
+      "addLabels": ["odin"]
+    },
+    {
+      // only automerge tagged versions, not every upstream commit
+      "matchManagers": ["git-submodules"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false
     }
   ]
 }

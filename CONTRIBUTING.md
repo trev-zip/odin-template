@@ -16,6 +16,30 @@ with [direnv](https://direnv.net/):
 direnv allow
 ```
 
+### dependencies
+
+add an odin library as a git submodule in `deps`:
+
+```sh
+git submodule add <url> deps/<name>
+```
+
+then import it from a package in `src`:
+
+```odin
+import "../deps/<name>"
+```
+
+if it links a library with `foreign import`, add the library to `linkFlags` in `flake.nix`, under `isWindows` if it's only for windows
+
+renovate updates submodules to the latest commit of their default branch, or to the latest version if `branch` in `.gitmodules` is a version tag. only minor and patch updates to tagged versions merge automatically
+
+after cloning, fetch them with:
+
+```sh
+git submodule update --init --recursive
+```
+
 ### run
 
 ```sh
