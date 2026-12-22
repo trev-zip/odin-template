@@ -75,6 +75,7 @@
 
           vulnerable = pkgs.mkShell {
             packages = with pkgs; [
+              osv-scanner # odin
               flake-checker # nix
               zizmor # actions
             ];

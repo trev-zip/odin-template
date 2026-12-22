@@ -22,3 +22,30 @@ workflows:
             export NIX_CONFIG="access-tokens = github.com=${GH_TOKEN}"
           fi
           nix develop .#vulnerable --command flake-checker -f
+
+  vulnerable-odin:
+    when:
+      - event: ["schedule"]
+        schedule:
+          - cron: "0 9 * * 0" # every Sunday at 09:00 UTC
+      - event: ["manual"]
+
+    clone:
+      submodules: true
+
+    engine: microvm
+    image: nixos
+
+    substituters:
+      https://nix.trev.zip: "trev:I39N/EsnHkvfmsbx8RUW+ia5dOzojTQNCTzKYij1chU="
+
+    steps:
+      # Only --include-git-root scans submodules. The directory plugins also find C
+      # libraries bundled with dependencies, but skip lockfiles, which Odin doesn't use.
+      - name: Run OSV-Scanner
+        command: |
+          # the optional GH_TOKEN secret raises GitHub's rate limit for flake inputs
+          if [[ -n ${GH_TOKEN:-} ]]; then
+            export NIX_CONFIG="access-tokens = github.com=${GH_TOKEN}"
+          fi
+          nix develop .#vulnerable --command osv-scanner scan source -r --include-git-root --x-no-default-plugins --x-plugins directory .
