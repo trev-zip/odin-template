@@ -148,6 +148,7 @@ assert_initialized() {
   assert_eq "$(git grep -n -e odin-template -e odin_template -e trev.zip/template -e template/odin -e init.sh -e init.test.sh -- ':!.template.json' ':!.agents/skills/template-sync/SKILL.md' || true)" '' 'template references'
   assert_contains src/hello.odin "package $package"
   assert_contains src/hello_test.odin "package $package"
+  assert_contains src/version.odin "package $package"
   assert_contains flake.nix "pname = \"$slug\";" 'version = "0.0.1";'
   assert_contains LICENSE "Copyright (c) $(date +%Y) Test User"
 }
@@ -175,7 +176,9 @@ test_application() (
   assert_eq "$(head -n 1 README.md)" '# Hello World' 'README title'
   assert_contains README.md "$description" \
     'docker run ghcr.io/octo/hello-world:latest' \
-    'https://github.com/octo/hello-world/releases'
+    'https://github.com/octo/hello-world/releases' \
+    'url=https://raw.githubusercontent.com/octo/hello-world/refs/heads/main/src/version.odin&' \
+    '&replace=%241&logo=odin'
   assert_contains flake.nix \
     'description = "Says \"hi\" to \${USER} \\o/";' \
     'mainProgram = "hello_world";' \
@@ -229,7 +232,9 @@ test_library() (
   [[ -f .agents/skills/template-sync/SKILL.md ]] || fail '.agents/skills is missing'
   assert_contains README.md \
     'git submodule add https://git.example.com/octo/hello-lib.git deps/hello_lib' \
-    'import hello_lib "../deps/hello_lib/src"'
+    'import hello_lib "../deps/hello_lib/src"' \
+    'url=https://git.example.com/octo/hello-lib/raw/branch/main/src/version.odin&' \
+    '&replace=%3E%3D%241&logo=odin'
   assert_lacks README.md 'docker run'
   assert_contains README.md 'logo=forgejo'
   assert_contains flake.nix 'dontBuild = true;' 'mkdir "$out"' 'odin test src'

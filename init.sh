@@ -372,7 +372,11 @@ write_readme() {
   encoded_lock_url=${encoded_lock_url//:/%253A}
   encoded_lock_url=${encoded_lock_url//\//%252F}
   nixpkgs_badge="[![nixpkgs](https://shields.trev.zip/endpoint?url=https%3A%2F%2Fnix-shield.trev.zip%2Fbadge%3Furl%3D${encoded_lock_url}%26input%3Dnixpkgs&logoColor=%23bac2de&labelColor=%23313244&color=%235277C3)](https://nixos.org/)"
-  language_badge='[![odin](https://shields.trev.zip/badge/language-odin-3882D2?logo=odin&logoColor=%23bac2de&labelColor=%23313244)](https://odin-lang.org/)'
+  if $is_library; then
+    language_badge="[![odin](<https://shields.trev.zip/badge/dynamic/regex?url=${raw_url}/src/version.odin&search=ODIN_VERSION%20%3E%3D%20%22(.*%3F)%22&replace=%3E%3D%241&logo=odin&logoColor=%23bac2de&label=version&labelColor=%23313244&color=%233882D2>)](https://odin-lang.org/)"
+  else
+    language_badge="[![odin](<https://shields.trev.zip/badge/dynamic/regex?url=${raw_url}/src/version.odin&search=ODIN_VERSION%20%3E%3D%20%22(.*%3F)%22&replace=%241&logo=odin&logoColor=%23bac2de&label=version&labelColor=%23313244&color=%233882D2>)](https://odin-lang.org/)"
+  fi
 
   if $is_library; then
     readme_sections=$(sed -n '/^## contributing$/,$p' README.md)
