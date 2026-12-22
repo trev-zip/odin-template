@@ -1,0 +1,16 @@
+#:schema https://www.schemastore.org/treefmt.json
+
+# odinfmt formats one file at a time
+[formatter.odinfmt]
+command = "bash"
+options = ["-euc", "for file in \"$@\"; do odinfmt -w \"$file\"; done", "--"]
+includes = ["*.odin"]
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.oxfmt]
+command = "oxfmt"
+options = ["--write"]
+includes = ["*.json", "*.jsonc", "*.yaml", "*.toml", "*.md"]
