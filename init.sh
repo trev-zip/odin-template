@@ -22,6 +22,10 @@ declare -A forge_names=([github]=GitHub [gitea]=Gitea [forgejo]=Forgejo [tangled
 declare -A forge_checks=([github]=gh [gitea]=gt [forgejo]=fj)
 forges=(github gitea forgejo tangled)
 
+# Runners that checks can run on, from the os matrix in check.yaml
+check_runners=(ubuntu-26.04 ubuntu-26.04-arm macos-26)
+default_check_runner=ubuntu-26.04
+
 die() {
   printf '%s\n' "$1" >&2
   exit 1
@@ -485,6 +489,44 @@ configure_providers() {
   done
 }
 
+# Runs checks on the runners the user chooses, by removing the others from the
+# os matrix in each forge's check workflow. The template comments out macos-26
+# on GitHub, so choosing it uncomments it.
+configure_checks() {
+  local runner reply keep workflow chosen=false
+  for runner in "${check_runners[@]}"; do
+    if [[ $runner == "$default_check_runner" ]]; then
+      keep=true
+      read -r -p "Run checks on $runner? [Y/n] " reply || reply=
+      if [[ $reply =~ ^[Nn]([Oo])?$ ]]; then
+        keep=false
+      fi
+    else
+      keep=false
+      read -r -p "Run checks on $runner? [y/N] " reply || reply=
+      if [[ $reply =~ ^[Yy]([Ee][Ss])?$ ]]; then
+        keep=true
+      fi
+    fi
+    if $keep; then
+      chosen=true
+    fi
+    for workflow in .github/workflows/check.yaml .gitea/workflows/check.yaml .forgejo/workflows/check.yaml; do
+      if [[ ! -f $workflow ]]; then
+        continue
+      fi
+      if $keep; then
+        sed -i "s/^          # - $runner\$/          - $runner/" "$workflow"
+      else
+        sed -i -E "/^          (# )?- $runner\$/d" "$workflow"
+      fi
+    done
+  done
+  if ! $chosen; then
+    die 'Checks must run on at least one runner.'
+  fi
+}
+
 configure_editors() {
   local reply
   read -r -p 'Are you using Zed? [Y/n] ' reply || reply=
@@ -617,6 +659,7 @@ main() {
   fi
   write_readme
   configure_providers
+  configure_checks
   configure_editors
   configure_agents
   configure_review
