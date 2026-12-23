@@ -250,6 +250,9 @@
               shellcheck
               self.formatter.${system}
             ];
+            # odin links with the SDK that xcrun finds, and apple-sdk provides both.
+            # Checks have no C compiler, which would bring them in.
+            buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.apple-sdk ];
             script = ''
               shellcheck init.sh init.test.sh
               bash init.test.sh
